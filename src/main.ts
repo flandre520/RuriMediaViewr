@@ -5,6 +5,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { Gallery } from "./gallery";
 import { Lightbox } from "./lightbox";
 import { ZoomControl } from "./zoom";
+import { initUpdater } from "./updater";
 import type { MediaInfo, SortMode } from "./types";
 import "./styles.css";
 
@@ -18,6 +19,7 @@ const sortSelect = document.getElementById("sort-select")! as HTMLSelectElement;
 const typeSelect = document.querySelector<HTMLSelectElement>("#type-select")!;
 
 const appWindow = getCurrentWindow();
+void initUpdater();
 document.getElementById("window-min")!.addEventListener("click", () => appWindow.minimize());
 document.getElementById("window-max")!.addEventListener("click", () => appWindow.toggleMaximize());
 document.getElementById("window-close")!.addEventListener("click", () => appWindow.close());

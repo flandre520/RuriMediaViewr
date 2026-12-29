@@ -1,4 +1,6 @@
 mod media_info;
+#[cfg(all(windows, target_arch = "x86_64"))]
+mod updates;
 
 use media_info::{MediaInfo, MediaKind};
 use std::path::{Path, PathBuf};
@@ -56,12 +58,31 @@ fn scan_dir(dir: &Path, out: &mut Vec<MediaInfo>) {
     }
 }
 
+#[tauri::command]
+fn update_info(app: tauri::AppHandle) -> Option<String> {
+    cfg!(all(windows, target_arch = "x86_64")).then(|| app.package_info().version.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    updates::cleanup_after_restart();
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![scan_folder])
+        .plugin(tauri_plugin_dialog::init());
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    let builder = builder
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::PendingUpdate::default())
+        .invoke_handler(tauri::generate_handler![
+            scan_folder,
+            update_info,
+            updates::check_update,
+            updates::install_update
+        ]);
+    #[cfg(not(all(windows, target_arch = "x86_64")))]
+    let builder = builder.invoke_handler(tauri::generate_handler![scan_folder, update_info]);
+    builder
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

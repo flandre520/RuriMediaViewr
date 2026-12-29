@@ -92,7 +92,15 @@
       </main>
 
       <footer class="status-bar">
-        <span>RuriMediaViewr</span>
+        <div class="app-version">
+          <span>RuriMediaViewr <span id="current-version"></span></span>
+          <button type="button" id="update-btn" hidden>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11a9 9 0 1 0-2.6 7.4M21 4v7h-7"/>
+            </svg>
+            <span aria-live="polite">检查更新</span>
+          </button>
+        </div>
         <span class="hint">拖入文件夹 · 点击图片放大，点击视频播放</span>
       </footer>
     </div>

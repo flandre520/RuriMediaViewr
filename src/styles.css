@@ -625,6 +625,52 @@ body {
 
 .status-bar .hint {
   color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-version {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  margin-right: 12px;
+}
+
+#update-btn:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  background: transparent;
+  color: #b6b8ff;
+  cursor: pointer;
+}
+
+#update-btn:enabled:hover, #update-btn.available {
+  background: rgba(129, 140, 248, 0.18);
+  color: #dedfff;
+}
+
+#update-btn.available {
+  box-shadow: inset 0 0 0 1px rgba(165, 180, 252, 0.35);
+}
+
+#update-btn:disabled {
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #update-btn:disabled svg { animation: checking 1s linear infinite; }
+}
+
+@keyframes checking {
+  to { transform: rotate(360deg); }
 }
 
 /* ---------- Drag overlay ---------- */

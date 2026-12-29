@@ -13,6 +13,14 @@ RuriMediaViewr 是一款本地图片和视频浏览器。把文件夹拖进窗�
 
 运行应用需要 Microsoft Edge WebView2 Runtime。
 
+### 检查更新
+
+Windows x64 从 v0.1.2 起支持应用内更新。v0.1.1 及更早的版本需要先手动升级一次。
+
+启动时会在后台检查 GitHub 上最新的正式版，也可以点击左下角版本号旁的「检查更新」。发现新版后，点击「更新至 v… 并重启」，应用会自动下载、验证签名、安装并重启。重启会中断当前播放。
+
+安装版会运行对应的 Windows 安装程序。免安装版会在原位置替换程序，保留文件名，请放在有写入权限的文件夹内。网络不可用时可以继续浏览本地文件，稍后再手动检查。
+
 ## 使用方法
 
 1. 点击「选择文件夹」或将文件夹拖入窗口。首次体验可以打开仓库里的 [test-images](test-images)。
@@ -63,15 +71,24 @@ npm run tauri -- dev
 | 命令 | 用途 |
 | --- | --- |
 | `npm run build` | 检查 TypeScript 类型并构建前端 |
-| `cargo test --manifest-path src-tauri/Cargo.toml --lib` | 测试媒体分类与动图识别 |
+| `cargo test --manifest-path src-tauri/Cargo.toml --lib` | 测试媒体识别、版本解析和免安装版替换与回滚 |
 | `npm run tauri -- build` | 构建桌面应用和安装包 |
 
 默认 Windows 构建生成的可执行文件位于 `src-tauri/target/release/RuriMediaViewr.exe`，安装包位于 `src-tauri/target/release/bundle/`。
+
+### 发布 Windows x64 更新
+
+1. 同步修改 `package.json`、`package-lock.json`、`src-tauri/Cargo.toml` 和 `src-tauri/tauri.conf.json` 的版本号，使用 `X.Y.Z` 格式。构建时 Cargo 会同步更新 `Cargo.lock`。
+2. 在项目根目录用 PowerShell 运行 [构建脚本](scripts/build-update.ps1) `./scripts/build-update.ps1`。脚本会打包两种版本、签名、生成清单，再用应用内置公钥验证产物。
+3. 验证通过后，在 GitHub 创建标签为 `vX.Y.Z` 的 Release 草稿。将 `src-tauri/target/update/vX.Y.Z/` 中的 `RuriMediaViewr.exe`、`RuriMediaViewr_X.Y.Z_x64-setup.exe`、`latest.json` 一起上传，保持文件名不变，再发布为最新正式版。
+
+签名私钥默认存放在 `$HOME/.tauri/RuriMediaViewr/updater.key`，对应的公钥文件以 `.pub` 结尾。可通过 `-KeyPath` 指定其他路径。请单独安全备份私钥，切勿提交到仓库或上传到 Release。已有客户端只信任内置公钥对应的签名。
 
 ## 代码导航
 
 - [Rust 扫描入口](src-tauri/src/lib.rs) 负责递归遍历文件夹并授权访问本地资源。[媒体识别](src-tauri/src/media_info.rs) 负责扩展名分类和动图检测。
 - [前端入口](src/main.ts) 连接窗口、文件夹选择、拖放和快捷键。
+- [更新界面](src/updater.ts) 显示版本与进度。[更新服务](src-tauri/src/updates.rs) 负责获取 GitHub 版本、校验下载地址与签名并安装。
 - [瀑布流](src/gallery.ts) 处理筛选、排序、布局以及可见视频的加载和释放。[预览控件](src/preview-controls.ts) 负责单个视频的进度和音量。
 - [大图查看器](src/lightbox.ts) 负责混合媒体翻页、视频播放和文件定位。
 
