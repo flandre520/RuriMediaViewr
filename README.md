@@ -2,7 +2,11 @@
 
 <img src="src-tauri/icons/128x128.png" width="88" alt="RuriMediaViewr 图标" align="right">
 
+**简体中文** · [English](README.en.md)
+
 RuriMediaViewr 是一款本地图片和视频浏览器。把文件夹拖进窗口，就能在同一个瀑布流里浏览子目录中的图片、动图和视频。卡片按原始宽高比排列，可同时预览多个视频。
+
+**[▶ 在哔哩哔哩观看 RuriMediaViewr 介绍视频](https://www.bilibili.com/video/BV15T2tzNEAR/)**
 
 ## 下载与安装
 
